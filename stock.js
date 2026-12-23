@@ -5,13 +5,15 @@ function level(p){
  return n==null?4:n===0?1:n<=p.minimum?2:3
 }
 const dayKey=t=>new Date(t-new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,10)
-$('moveDay').value=dayKey(Date.now())
 let selectedLevel=0,selectedProduct
-function stockRow(id,values){
- const row=$(id).insertRow()
- for(const v of values)row.insertCell().append(v)
- return row
+let moveRange=[dayKey(Date.now()),dayKey(Date.now())]
+function changeDates(range){
+ moveRange=range
+ stockUI.dates(moveRange,changeDates)
+ drawStock()
 }
+stockUI.dates(moveRange,changeDates)
+function popup(id,open){stockUI.popup(id,open,()=>!saving)}
 function drawStock(){
  dashboard()
  const query=$('stockSearch').value.trim().toLowerCase()
@@ -23,24 +25,16 @@ function drawStock(){
   b.onclick=()=>{selectedLevel=i;drawStock()}
   return b
  }))
- $('balances').replaceChildren()
- for(const p of products){
-  const i=level(p)
-  if(selectedLevel&&selectedLevel!==i)continue
-  const b=node('button',i===4?'ตั้งยอดเริ่มต้น':'รับ / จ่าย / นับ')
-  b.onclick=()=>openMove(p)
-  const row=stockRow('balances',[p.product,node('b',balanceOf(p)??'—'),String(p.minimum??'—'),levels[i],b])
-  row.cells[0].append(node('small',p.sku+' · ชั้น '+(shelfOf(p)||'—')))
-  row.cells[3].style.color=['','#b32034','#995500','#087454','#676c75'][i]
- }
- if(!$('balances').rows.length)stockRow('balances',[items.length?'ไม่พบสินค้า':'เพิ่มสินค้าเพื่อตั้งยอดเริ่มต้น']).cells[0].colSpan=5
- const day=$('moveDay').value
+ const data=products.filter(p=>!selectedLevel||level(p)===selectedLevel).map(p=>({
+  key:p.sku,p,shelf:shelfOf(p),n:balanceOf(p),level:level(p),status:levels[level(p)]}))
+ stockUI.balances(data,openMove,query+'|'+selectedLevel)
+ const day=moveRange?.join('_')
  const moves=products.flatMap(p=>{
   const undone=new Set(p.moves?.map(m=>m.undoOf))
-  return (p.moves||[]).map((m,i)=>({p,m,i,done:undone.has(i)})).filter(({m})=>!day||dayKey(m.time)===day)
+  return (p.moves||[]).map((m,i)=>({p,m,i,done:undone.has(i)})).filter(({m})=>!moveRange||(dayKey(m.time)>=moveRange[0]&&dayKey(m.time)<=moveRange[1]))
  }).sort((a,b)=>b.m.time-a.m.time)
- const rows=[Array.from($('ledger').closest('table').rows[0].cells,c=>c.textContent)]
- $('ledger').replaceChildren()
+ const rows=[['วันเวลา','สินค้า / SKU','รายการ','เปลี่ยนแปลง','ก่อน → หลัง','ผู้ทำรายการ','ชั้นวาง','หมายเหตุ','จัดการ']]
+ const historyRows=[]
  let incoming=0,outgoing=0,adjust=0,reverted=0
  for(const {p,m,i,done} of moves){
   const diff=m.after-(m.before??0)
@@ -50,13 +44,9 @@ function drawStock(){
   else if(m.before!=null)adjust+=diff
   const data=[new Date(m.time).toLocaleString('th-TH'),m.product+' / '+m.sku,m.kind,m.before==null?'—':(diff>0?'+':'')+diff,(m.before??'—')+' → '+m.after,m.actor||'ไม่ระบุ',m.shelf||'—',m.memo,done?'ย้อนแล้ว':m.undoOf!=null?'รายการย้อน':'—']
   rows.push(data)
-  const row=stockRow('ledger',data)
-  if(!done&&m.undoOf==null&&m.before!=null&&diff){
-   const btn=node('button','ย้อนรายการ')
-   btn.onclick=()=>openUndo(p,m,i)
-   row.cells[8].replaceChildren(btn)
-  }
+  historyRows.push({key:p.sku+'-'+i,cells:data,undo:!done&&m.undoOf==null&&m.before!=null&&diff?()=>openUndo(p,m,i):null})
  }
+ stockUI.ledger(rows[0],historyRows,query+'|'+day)
  $('daily').textContent=moves.length+' รายการ · รับรวมคืน '+incoming+' · จ่ายรวมชำรุด '+outgoing+' · ผลต่างตรวจนับ '+adjust+' · ย้อนรายการ '+reverted+' ชิ้น'
  $('exportMoves').disabled=!moves.length
  $('exportMoves').onclick=()=>{
@@ -66,8 +56,9 @@ function drawStock(){
   a.download='stock-'+(day||'all')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }
 }
-$('stockSearch').oninput=$('moveDay').onchange=drawStock
-$('allDays').onclick=()=>{$('moveDay').value='';drawStock()}
+$('stockSearch').oninput=drawStock
+$('allDays').onclick=()=>changeDates(null)
+$('todayMoves').onclick=()=>changeDates([dayKey(Date.now()),dayKey(Date.now())])
 $('newSku').onclick=()=>{selectTab('inventory');$('add').click()}
 function openMove(p){
  selectedProduct=p
@@ -78,7 +69,7 @@ function openMove(p){
  $('shelfName').value=shelfOf(p)
  $('kind').replaceChildren(...(balanceOf(p)==null?['ยอดเริ่มต้น']:['รับเข้า','จ่ายออก','รับคืน','ชำรุด','ตรวจนับ','ตั้งจุดสั่งซื้อ / ชั้นวาง']).map(k=>node('option',k)))
  updateForecast()
- $('movement').showModal()
+ popup('movement',true)
  $('units').focus()
 }
 function updateForecast(){
@@ -94,8 +85,7 @@ function updateForecast(){
 }
 $('kind').onchange=()=>{$('units').value='';updateForecast()}
 $('units').oninput=updateForecast
-$('closeMove').onclick=()=>$('movement').close()
-$('movement').oncancel=e=>{if(saving)e.preventDefault()}
+$('closeMove').onclick=()=>popup('movement',false)
 $('moveForm').onsubmit=async e=>{
  e.preventDefault()
  const after=updateForecast(),p=selectedProduct
@@ -107,7 +97,7 @@ $('moveForm').onsubmit=async e=>{
  saving=$('commitMove').disabled=$('closeMove').disabled=true
  try{
   await persist(items.map(i=>i===p?{...p,minimum,moves:[...p.moves||[],m]}:i))
-  $('movement').close();render();drawStock();toast('บันทึกแล้ว · เหลือ '+after+' ชิ้น')
+  popup('movement',false);render();drawStock();toast('บันทึกแล้ว · เหลือ '+after+' ชิ้น')
  }catch(err){$('moveError').textContent=err.message}
  finally{saving=$('commitMove').disabled=$('closeMove').disabled=false}
 }
@@ -138,9 +128,7 @@ function dashboard(){
  const today=days.get(dayKey(+now))
  const cards=[['มูลค่าคงคลังโดยประมาณ',missing&&!priced?'ยังไม่มีต้นทุน':value.toLocaleString('en-US',{style:'currency',currency:'USD'})+' USD','คงเหลือ '+total+' ชิ้น · ขาดต้นทุน '+missing+' SKU · ยังไม่ตั้งยอด '+unknown+' SKU'],
  ...['รับเข้า','จ่ายออก','รับคืน','ชำรุด','ผลต่างตรวจนับ','ยอดย้อนกลับ'].map((name,i)=>[name+'วันนี้',today[i].toLocaleString('th-TH')+' ชิ้น',''])]
- $('meters').replaceChildren(...cards.map(([name,v,info])=>{
-  const card=node('div',name);card.append(node('b',v),node('small',info));return card
- }))
+ stockUI.cards('meters',cards)
  const peak=Math.max(1,...Array.from(days.values(),a=>Math.max(a[0],a[1])))
  $('trend').replaceChildren()
  for(const [key,[a,b]] of days){
@@ -168,14 +156,13 @@ async function applyChanges(changes,dialog,error){
  saving=true
  try{
   await persist(items.map(p=>changes.has(p)?{...p,moves:[...p.moves,changes.get(p)]}:p))
-  dialog.close();render();drawStock();toast('บันทึกแล้ว '+changes.size+' รายการ')
+  popup(dialog.id,false);render();drawStock();toast('บันทึกแล้ว '+changes.size+' รายการ')
  }catch(e){error.textContent=e.message}
  finally{saving=false}
 }
 for(const id of ['bulk','undo']){
  const dlg=$(id==='bulk'?'bulk':'undoDlg')
- dlg.oncancel=e=>{if(saving)e.preventDefault()}
- $(id+'Close').onclick=()=>{if(!saving)dlg.close()}
+ $(id+'Close').onclick=()=>{if(!saving)popup(dlg.id,false)}
 }
 let billLines=[]
 function billSummary(){
@@ -194,7 +181,7 @@ $('bulkOpen').onclick=()=>{
  })
  billSummary()
  if(!billLines.length)$('bulkError').textContent='ตั้งยอดเริ่มต้นให้สินค้าอย่างน้อยหนึ่งรายการก่อน'
- $('bulk').showModal()
+ popup('bulk',true)
 }
 $('bulkFind').oninput=e=>{
  for(const {row} of billLines)row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim())
@@ -226,5 +213,5 @@ function openUndo(p,m,i){
   record.undoOf=i
   applyChanges(new Map([[p,record]]),$('undoDlg'),$('undoError'))
  }
- $('undoDlg').showModal()
+ popup('undoDlg',true)
 }

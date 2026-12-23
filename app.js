@@ -9,7 +9,7 @@ $('eye').onclick=()=>{
 let slot='data',registering=false,db,meta,key,items=[],editing
 let page=1,pageSize=20,sortKey='',sortDirection=1,pendingDelete=null,saving=false
 function toast(message,error=false){
- const t=node('div','');t.className='toast'+(error?' error':'');const mark=node('span',error?'!':'✓');mark.className='toast-mark';mark.setAttribute('aria-hidden','true');t.append(mark,node('span',message));$('toastRegion').replaceChildren(t);setTimeout(()=>t.remove(),4000)
+ stockUI.notify(message,error)
 }
 function resetFilters(){ $('search').value='';$('filter').value='';page=1;render() }
 const enc=new TextEncoder(), bytes=n=>crypto.getRandomValues(new Uint8Array(n))
@@ -218,11 +218,6 @@ function render(){
   if(y==null||y==='')return -1
   return sortDirection*(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'th',{numeric:true,sensitivity:'base'}))
  })
- document.querySelectorAll('th[data-sort]').forEach(th=>{
-  const active=th.dataset.sort===sortKey
-  th.setAttribute('aria-sort',active?(sortDirection===1?'ascending':'descending'):'none')
-  th.querySelector('span').textContent=active?(sortDirection===1?'↑':'↓'):'↕'
- })
  const pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(Math.max(1,page),pages)
  const start=(page-1)*pageSize,visible=list.slice(start,start+pageSize)
  $('count').textContent=list.length+' รายการ'+(list.length!==items.length?' จาก '+items.length+' ทั้งหมด':'')
@@ -232,36 +227,13 @@ function render(){
  $('emptyAction').textContent=items.length?'ล้างตัวกรอง':'＋ เพิ่มสินค้า'
  $('emptyAction').onclick=items.length?resetFilters:()=>edit(null)
  $('resetFilters').hidden=!query&&!f.value
- $('pageRange').textContent=list.length?'แสดง '+(start+1)+'–'+(start+visible.length)+' จาก '+list.length+' รายการ':'0 รายการ'
- $('pageIndex').textContent=page+' / '+pages
- $('prevPage').disabled=page<=1;$('nextPage').disabled=page>=pages
- $('grid').replaceChildren(...visible.map(p=>{
-  const tr=node('tr','')
-  const q=p.pricing||{},r=pricing.report(q),title=node('td',''),category=node('td',''),status=node('td',''),actions=node('td',''),photo=node('td','')
-  photo.append(picture(p))
- const balance=node('button',p.moves?.length?'เหลือ '+p.moves.at(-1).after+' ชิ้น':'ตั้งยอดเริ่มต้น');balance.className='text-button';balance.onclick=()=>openMove(p);category.append(balance)
-  title.append(node('h3',p.product),node('small','SKU '+p.sku));if(pricing.itemId(q.ebay))title.append(listingLink(q))
-  category.append(node('span',p.category),node('small','MPN '+(p.mpn||'—')))
-  status.className='rating'
-  const label=node('span',r?.label||'ยังไม่ประเมิน')
-  label.className='status-tag '+(!r||q.sale==null?'neutral':r.high?'expensive':'competitive')
-  status.append(label)
-  if(r)status.append(node('small',r.delta.replace('ราคากลาง','ตลาด')+(r.tentative?' · เบื้องต้น':'')))
-  const amounts=[q.cost,q.sale,r?.median].map(v=>{const td=node('td',pricing.money(v));td.className='numeric'+(v==null?' missing':'');return td})
-  actions.className='actions'
-  for(const [label,action] of [['ดูข้อมูล',()=>view(p)],['แก้ไข',()=>edit(p)],['ลบ',()=>askDelete(p)]]){
-   const b=node('button',label);b.type='button';b.onclick=action;b.className='text-button'+(label==='ลบ'?' danger':'');b.setAttribute('aria-label',label+' '+p.product);actions.append(b)
-  }
-  tr.append(photo,title,category,...amounts,status,actions)
-  return tr
- }))
+ stockUI.products({data:visible,sort:sortKey,dir:sortDirection,count:list.length,page,size:pageSize,
+  change(k){sortDirection=sortKey===k?-sortDirection:1;sortKey=k;page=1;render()},
+  paginate(n,size){page=size===pageSize?n:1;pageSize=size;render()},
+  edit,view,move:p=>openMove(p),remove:askDelete,report:pricing.report,money:pricing.money,itemId:pricing.itemId})
 }
 $('search').oninput=$('filter').onchange=()=>{page=1;render()}
 $('resetFilters').onclick=resetFilters
-$('pageSize').onchange=()=>{pageSize=Number($('pageSize').value);page=1;render()}
-$('prevPage').onclick=()=>{page--;render()}
-$('nextPage').onclick=()=>{page++;render()}
-document.querySelectorAll('.sort').forEach(b=>b.onclick=()=>{const k=b.dataset.key;sortDirection=sortKey===k?-sortDirection:1;sortKey=k;page=1;render()})
 function askDelete(p){
  if(p.moves?.length)return toast('สินค้ามีประวัติสต๊อก จึงลบไม่ได้',true)
  pendingDelete=p;$('confirmText').textContent='ต้องการลบ “'+p.product+'” (SKU '+p.sku+') ออกจากคลังหรือไม่? ไม่สามารถย้อนกลับได้'
@@ -331,13 +303,13 @@ function view(p){
  $('change').onclick=()=>edit(p)
  show(false)
 }
-$('category').oninput=()=>$('cars').hidden=$('category').value.trim()!==auto
+
 $('thumb').onerror=()=>{if(!$('preview').hidden){$('preview').hidden=true;toast('โหลดรูปไม่ได้ กรุณาอัปโหลดรูปเอง',true)}}
 function preview(src){$('preview').hidden=!src;$('thumb').src=src||''}
 function edit(p,draft){
  editing=p;$('editor').reset();$('warning').textContent='';$('title').textContent=p?'แก้ไขสินค้า':'เพิ่มสินค้า'
  fields.forEach(k=>$(k).removeAttribute('aria-invalid'));pricing.open(draft||p)
- const seed=draft||p;fields.forEach(k=>$(k).value=seed?.[k]||'');$('category').oninput();preview(seed?.image);show(true);if(draft)setDirty(true)
+ const seed=draft||p;stockUI.load(seed);preview(seed?.image);show(true);if(draft)setDirty(true)
 }
 $('add').onclick=()=>edit(null)
 $('closeView').onclick=$('cancel').onclick=()=>{if(discard())closeProduct()}
@@ -351,7 +323,10 @@ $('photo').onchange=()=>{
  r.onerror=()=>$('warning').textContent='ไม่สามารถอ่านไฟล์รูปภาพได้ กรุณาลองใหม่';r.onloadend=()=>$('save').disabled=false;r.readAsDataURL(f)
 }
 $('editor').onsubmit=async e=>{
- e.preventDefault();if(saving||$('save').disabled)return;$('warning').textContent='';const p=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]))
+ e.preventDefault();if(saving||$('save').disabled)return
+ try{await stockUI.validate()}catch{return}
+ if(saving||$('save').disabled)return
+ $('warning').textContent='';const p=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]))
  if(p.category!==auto)p.pcl='';else p.pcl=normalizeFitment(p.pcl)
  p.image=$('preview').hidden?'':$('thumb').src
  try{
@@ -415,9 +390,7 @@ function drawSummary(){
   const list=all.filter(x=>x.q[k]!=null)
   return list.length?pricing.money(list.reduce((s,x)=>s+x.q[k],0)):'—'
  }
- $('stats').replaceChildren(...[['สินค้า (SKU)',items.length],['ทุนรวม',total('cost')],['ราคาขายรวม',total('sale')],['แข่งขันได้หรือถูกกว่า',rated.length-high.length],['สูงกว่าตลาด',high.length],['ยังประเมินไม่ได้',items.length-rated.length]].map(([label,value])=>{
-  const box=node('div','');box.className='panel';box.append(node('span',label),node('b',value));return box
- }))
+ stockUI.cards('stats',[['สินค้า (SKU)',items.length],['ทุนรวม',total('cost')],['ราคาขายรวม',total('sale')],['แข่งขันได้หรือถูกกว่า',rated.length-high.length],['สูงกว่าตลาด',high.length],['ยังประเมินไม่ได้',items.length-rated.length]])
  $('insights').replaceChildren(node('p','ยอดรวมคิดอย่างละ 1 หน่วยต่อ SKU เฉพาะรายการที่มีราคา'),node('h2','สินค้าที่ราคาสูงกว่าตลาด'))
  function row({p,q,r}){
   const line=node('div','');line.className='review'

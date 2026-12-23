@@ -3,18 +3,15 @@
 #modules button{flex-shrink:0}
 #stock .bar,#movement .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #stock .panel{padding:20px;margin-bottom:20px}
-#stock input,#stock select,#movement input,#movement select{font:inherit;padding:9px 12px;border:1px solid #d7d9df;border-radius:8px;background:white;width:auto;min-width:0}
-#stock button,#movement button{font:inherit;border:1px solid #ddd;background:white;color:#222;padding:8px 15px;border-radius:9px;cursor:pointer}
-#stock button:hover,#movement button:hover{border-color:#df2536}
+#stock #stockSearch,#stock select,#movement input,#movement select{font:inherit;padding:9px 12px;border:1px solid #d7d9df;border-radius:8px;background:white;width:auto;min-width:0}
+#stock .bar>button,#tiles button,#movement button{font:inherit;border:1px solid #ddd;background:white;color:#222;padding:8px 15px;border-radius:9px;cursor:pointer}
+#stock .bar>button:hover,#movement button:hover{border-color:#df2536}
 #stock button.primary,#movement button.primary{background:#ce2033;color:white;border-color:transparent}
 #tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:0 0 22px}
 #tiles button{text-align:left;padding:16px;color:#60646e}
 #tiles button[aria-pressed=true]{background:#212328;color:white}
 #tiles strong{display:block;font-size:28px}
 #stock .scroll{overflow:auto}
-#stock table{width:100%;min-width:620px;border-collapse:collapse;margin-top:16px;table-layout:auto}
-#stock :is(td,th){padding:12px;text-align:left;border-bottom:1px solid #eee;overflow-wrap:anywhere}
-#stock th{background:#f6f7f9;color:#60646e}
 #stock small{display:block;color:#686f78}
 #stock h2{font-size:19px;margin:0 auto 0 0}
 #movement{width:min(420px,94vw);padding:24px;border:0;border-radius:16px;background:white;color:#222}
@@ -32,12 +29,12 @@
 <div id="tiles"></div>
 <section class="panel">
 <div class="bar"><h2>ยอดคงเหลือ</h2><input type="search" id="stockSearch" placeholder="ค้นหาชื่อ SKU หรือชั้นวาง" aria-label="ค้นหาชื่อ SKU หรือชั้นวาง"></div>
-<div class="scroll"><table><thead><tr><th>สินค้า / SKU</th><th>คงเหลือ (ชิ้น)</th><th>จุดสั่งซื้อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="balances"></tbody></table></div>
+<div id="balances" class="stockTable"></div>
 </section>
 <section class="panel">
-<div class="bar"><h2>ประวัติการเคลื่อนไหว</h2><input type="date" id="moveDay" aria-label="วันที่ทำรายการ"><button id="allDays">ทุกวัน</button><button id="exportMoves">ส่งออก CSV</button></div>
+<div class="bar"><h2>ประวัติการเคลื่อนไหว</h2><div id="moveDay"></div><button id="todayMoves">วันนี้</button><button id="allDays">ทุกวัน</button><button id="exportMoves">ส่งออก CSV</button></div>
 <p id="daily"></p>
-<div class="scroll"><table><thead><tr><th>วันเวลา</th><th>สินค้า / SKU</th><th>รายการ</th><th>เปลี่ยนแปลง</th><th>ก่อน → หลัง</th><th>ผู้ทำรายการ</th><th>ชั้นวาง</th><th>หมายเหตุ</th><th>จัดการ</th></tr></thead><tbody id="ledger"></tbody></table></div>
+<div id="ledger" class="stockTable"></div>
 </section>
 </div>
 <style>
@@ -68,15 +65,15 @@
 #bulkList label[hidden]{display:none}
 @media(max-width:760px){#meters{grid-template-columns:repeat(2,minmax(0,1fr))}#stock .page-heading{display:grid;gap:12px}#stock .panel{padding:12px}#stock #stockSearch{max-width:100%}}
 </style>
-<dialog id="bulk"><form id="bulkForm"><h2>รับ / จ่ายหลายรายการ</h2>
+<div id="bulkRoot"></div><div hidden id="bulk"><form id="bulkForm"><h2>รับ / จ่ายหลายรายการ</h2>
 <select id="bulkKind" aria-label="ประเภทรายการ"><option>รับเข้า</option><option>จ่ายออก</option></select>
 <input id="bulkRef" maxlength="120" placeholder="เลขบิลหรือหมายเหตุ" aria-label="เลขบิลหรือหมายเหตุ">
 <input id="bulkFind" type="search" placeholder="ค้นหาชื่อ SKU หรือชั้นวาง" aria-label="ค้นหาสินค้าในบิล">
 <small>ใส่จำนวนเฉพาะสินค้าที่ต้องการ ระบบจะเก็บรายการที่เลือกไว้เมื่อค้นหา</small>
 <div id="bulkList"></div><strong id="bulkSum"></strong><div class="error" role="alert" id="bulkError"></div>
-<div><button type="button" id="bulkClose">ยกเลิก</button> <button class="primary">บันทึกทั้งบิล</button></div></form></dialog>
-<dialog id="undoDlg"><form id="undoForm"><h2>ย้อนรายการสินค้า</h2><div id="undoText"></div><label>เหตุผล<input required pattern=".*\S.*" maxlength="150" id="undoReason"></label><small>บันทึกผลต่างกลับเฉพาะรายการนี้ ประวัติเดิม ชั้นวาง และจุดสั่งซื้อจะคงอยู่</small><div id="undoError" class="error" role="alert"></div><div><button type="button" id="undoClose">ปิด</button> <button class="primary">ยืนยันย้อนรายการ</button></div></form></dialog>
-<dialog id="movement"><form id="moveForm">
+<div><button type="button" id="bulkClose">ยกเลิก</button> <button class="primary">บันทึกทั้งบิล</button></div></form></div>
+<div id="undoDlgRoot"></div><div hidden id="undoDlg"><form id="undoForm"><h2>ย้อนรายการสินค้า</h2><div id="undoText"></div><label>เหตุผล<input required pattern=".*\S.*" maxlength="150" id="undoReason"></label><small>บันทึกผลต่างกลับเฉพาะรายการนี้ ประวัติเดิม ชั้นวาง และจุดสั่งซื้อจะคงอยู่</small><div id="undoError" class="error" role="alert"></div><div><button type="button" id="undoClose">ปิด</button> <button class="primary">ยืนยันย้อนรายการ</button></div></form></div>
+<div id="movementRoot"></div><div hidden id="movement"><form id="moveForm">
 <h2 id="moveTitle"></h2><small id="moveSku"></small>
 <label>ประเภทรายการ<select id="kind"></select></label>
 <label><span id="unitLabel"></span><input id="units" type="number" required step="1" max="999999999"></label>
@@ -84,7 +81,7 @@
 <label>ชั้นวางสินค้า<input id="shelfName" maxlength="32" placeholder="เช่น A-01"></label><label>หมายเหตุ / เลขเอกสาร<input id="memo" maxlength="200"></label>
 <output id="forecast"></output><div role="alert" class="error" id="moveError"></div>
 <div class="bar"><button type="button" id="closeMove">ยกเลิก</button><button class="primary" id="commitMove">บันทึก</button></div>
-</form></dialog>
+</form></div>
 <style>
 #siteFoot{background:white;border-top:1px solid #deddd9;color:#666;font-size:14px}
 #siteFoot .content,#siteFoot .footLinks{display:flex;align-items:center;flex-wrap:wrap;gap:18px}
@@ -129,3 +126,28 @@
 <p style="margin-top:18px">อ่านรายละเอียดเพิ่มเติมใน <a href="https://github.com/s66122519076-debug/stockroom-pro#readme" target="_blank" rel="noopener noreferrer">README บน GitHub <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></p></div>
 <footer id="siteFoot"><div class="content"><span><b>STOCKROOM</b> © 2026</span><div class="footLinks"><button id="aboutOpen">เกี่ยวกับระบบ</button><button id="refOpen">แหล่งอ้างอิง</button><a href="https://github.com/s66122519076-debug/stockroom-pro" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></div></div></footer>
 <dialog id="aboutBox" aria-labelledby="aboutTitle"><h2 id="aboutTitle">เกี่ยวกับ Stockroom</h2><p>จัดการสินค้าอะไหล่ บันทึกยอดเข้าออก ตรวจนับ และเปรียบเทียบราคาตลาดจาก eBay</p><p>ข้อมูลคลังเก็บในเบราว์เซอร์นี้และแยกตามบัญชี ยังไม่มีการซิงก์ข้ามเครื่อง การล้างข้อมูลเว็บไซต์อาจทำให้ข้อมูลสูญหาย</p><form method="dialog"><button>ปิด</button></form></dialog>
+
+<style>
+#productFields .sr-form-item{margin:0 0 12px}
+#productFields .sr-form-item-label{padding-bottom:4px}
+#productFields .pair{align-items:start}
+#productFields .sr-form-item-label label{font-weight:600;height:auto}
+#productFields .sr-input{width:100%;margin:0}
+#productTable,.stockTable{min-width:0;max-width:100%;margin-top:14px}
+#productTable .sr-btn-link{padding-inline:5px}
+#productTable .srSort{background:none;border:0;font:inherit;color:inherit;padding:0;cursor:pointer}
+#productTable small{display:block;color:#696e78}
+#productTable .sr-tag{white-space:normal}
+#productTable td,.stockTable td{overflow-wrap:anywhere}
+#productTable .sr-pagination,.stockTable .sr-pagination{margin:16px 8px;justify-content:flex-end;flex-wrap:wrap;gap:4px}
+#stock #meters .panel{margin-bottom:0;padding:15px}
+#meters>div:first-child :is(.sr-statistic-title,.sr-statistic-content){color:white}
+#meters .sr-statistic-content,#stats .sr-statistic-content{font-weight:700;font-size:clamp(18px,2vw,24px)}
+#stats .sr-statistic-title,#meters .sr-statistic-title{color:#575d67}
+#movement,#bulk,#undoDlg{width:100%;padding:0;max-height:78dvh;overflow:auto}
+#movement h2,#bulk h2,#undoDlg h2{padding-right:30px}
+#moveDay{max-width:100%}
+#moveDay .sr-picker{max-width:100%}
+#stock .sr-picker input{min-width:0;height:auto;padding:0;border:none;box-shadow:none}
+@media(max-width:650px){.sr-picker-panels{flex-direction:column}.sr-picker-dropdown{max-height:85dvh;overflow:auto}.sr-picker-panel-container{max-width:95vw}#productFields .pair{display:block}}
+</style>
