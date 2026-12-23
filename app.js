@@ -378,7 +378,7 @@ function applyBand(){
 function selectTab(tab){
  currentTab=tab
  if(tab==='stock')drawStock()
- for(const id of ['inventory','overview','analysis','stock'])$(id).hidden=id!==tab
+ for(const id of ['inventory','overview','analysis','stock','sources'])$(id).hidden=id!==tab
  for(const b of $('modules').children){
   if(b.dataset.tab===tab)b.setAttribute('aria-current','page')
   else b.removeAttribute('aria-current')
@@ -394,6 +394,9 @@ function selectTab(tab){
  if(tab==='analysis'||tab==='overview')drawSummary()
  window.scrollTo(0,0)
 }
+const sourceTab=node('button','แหล่งอ้างอิง')
+sourceTab.dataset.tab='sources'
+$('modules').append(sourceTab)
 for(const button of $('modules').children)button.onclick=()=>selectTab(button.dataset.tab)
 $('startFind').onclick=()=>selectTab('find')
 function drawSummary(){
