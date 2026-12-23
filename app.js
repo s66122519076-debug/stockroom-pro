@@ -377,6 +377,8 @@ function applyBand(){
 }
 function selectTab(tab){
  currentTab=tab
+ if(tab==='sources')$('refOpen').setAttribute('aria-current','page')
+ else $('refOpen').removeAttribute('aria-current')
  if(tab==='stock')drawStock()
  for(const id of ['inventory','overview','analysis','stock','sources'])$(id).hidden=id!==tab
  for(const b of $('modules').children){
@@ -394,9 +396,15 @@ function selectTab(tab){
  if(tab==='analysis'||tab==='overview')drawSummary()
  window.scrollTo(0,0)
 }
-const sourceTab=node('button','แหล่งอ้างอิง')
-sourceTab.dataset.tab='sources'
-$('modules').append(sourceTab)
+$('home').append($('siteFoot'))
+let lastWorkTab='inventory'
+$('aboutOpen').onclick=()=>$('aboutBox').showModal()
+$('refOpen').onclick=()=>{
+ if(currentTab!=='sources')lastWorkTab=currentTab
+ selectTab('sources')
+ $('refTitle').focus({preventScroll:true})
+}
+$('returnSources').onclick=()=>selectTab(lastWorkTab)
 for(const button of $('modules').children)button.onclick=()=>selectTab(button.dataset.tab)
 $('startFind').onclick=()=>selectTab('find')
 function drawSummary(){

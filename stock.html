@@ -86,45 +86,46 @@
 <div class="bar"><button type="button" id="closeMove">ยกเลิก</button><button class="primary" id="commitMove">บันทึก</button></div>
 </form></dialog>
 <style>
-#sources{line-height:1.65;color:#202124;font-size:16px}
-#sources :is(h1,h2,p){margin:0}
-#sources h1{font-size:clamp(25px,3vw,34px);line-height:1.35;margin-bottom:6px}
-#sources p{color:#49505a}
-#sources .refTop,#sources .refFoot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-#sources .refTop{margin-bottom:24px}
-#sources .refGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-#sources article{display:grid;grid-template-rows:auto 1fr 1fr auto;background:white;border:1px solid #dededa;border-radius:16px;padding:22px;gap:12px;box-shadow:0 3px 9px #25221c06}
-#sources h2{font-size:21px;line-height:1.4}
-#sources svg{width:19px;height:19px;flex:none}
-#sources .refIcon{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;color:#878787;font:600 14px monospace}
-#sources .refIcon svg{background:#202124;color:#fff;padding:11px;width:48px;height:48px;border-radius:13px}
-#sources small{display:block;font-size:14px;color:#666d77;margin:4px 0}
-#sources .refNote{border-radius:10px;padding:15px;background:#edf8f3;color:#09664c}
-#sources .refNote+.refNote{background:#fff4e9;color:#99430b}
-#sources strong,#sources a{display:inline-flex;align-items:center;gap:8px}
-#sources .refNote p{margin-top:4px;color:#343a40}
-#sources a{justify-content:center;padding:10px 15px;border:1px solid #dededa;color:#252525;border-radius:9px;font-size:15px;font-weight:600;text-decoration:none}
-#sources .refTop a{background:#202124;color:white;border-color:#202124}
-#sources a:hover,#sources a:focus-visible{background:#c3370a;color:white;border-color:#c3370a}
-#sources .refFoot{margin-top:22px;background:white;border-radius:14px;padding:19px 24px;border-left:4px solid #e94913}
-#sources .refFoot p{flex:1 1 480px}
-@media(prefers-reduced-motion:no-preference){#sources a,#sources article{transition:background .18s,box-shadow .18s,border-color .18s}#sources article:hover{box-shadow:0 7px 23px #2221;border-color:#c8c8c5}}
-@media(max-width:1040px){#sources .refGrid{grid-template-columns:1fr}#sources article{grid-template-rows:auto;padding:16px}#sources .refIcon{margin-bottom:9px}}
+#siteFoot{background:white;border-top:1px solid #deddd9;color:#666;font-size:14px}
+#siteFoot .content,#siteFoot .footLinks{display:flex;align-items:center;flex-wrap:wrap;gap:18px}
+#siteFoot .content{padding-block:20px;justify-content:space-between}
+#siteFoot b{color:#202124;margin-right:10px;letter-spacing:.6px}
+#siteFoot :is(button,a),#sources button,#aboutBox button{background:none;border:none;color:#343434;font:inherit;cursor:pointer;text-decoration:none;padding:6px 0;min-height:36px}
+#siteFoot :is(button,a):hover,#siteFoot button[aria-current],#sources button:hover{color:#bf3507;text-decoration:underline;text-underline-offset:5px}
+#sources h1{margin:10px 0 4px;font-size:28px}
+#sources p,#aboutBox p{color:#515760;line-height:1.7;margin:6px 0 20px}
+#sources a{color:#99300d;text-underline-offset:4px}
+#sources table{background:white;width:100%;border-collapse:separate;border-spacing:0;min-width:0;table-layout:fixed;border:1px solid #deddd9;border-radius:12px;overflow:hidden}
+#sources :is(th,td){padding:16px;text-align:left;line-height:1.65;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font-size:15px}
+#sources thead th{background:#262626;color:white}
+#sources tbody :is(th,td){border-top:1px solid #eee}
+#sources tbody th{background:#fafaf9}
+#sources thead th:first-child,#sources thead th:last-child{width:18%}
+#sources tbody tr:hover{background:#fffbf6}
+#aboutBox{width:min(440px,92vw);border:0;border-radius:16px;padding:26px}
+#aboutBox::backdrop{background:#16181d88}
+#aboutBox h2{margin:0}
+@media(max-width:800px){
+#sources :is(table,tbody,tr,td,th){display:block;width:auto}
+#sources thead{display:none}
+#sources tbody th{font-size:18px;background:#272727;color:white}
+#sources td:before{content:attr(data-name);display:block;font-weight:bold;margin-bottom:4px}
+#sources :is(th,td){padding:12px 16px}
+#siteFoot .content{gap:4px}
+}
 </style>
 <div id="sources" hidden class="content">
-<div class="refTop"><div><h1>แหล่งอ้างอิงและแนวคิดการออกแบบ</h1><p>เราใช้คู่มือ Odoo Inventory 18.0 มาปรับใช้กับร้านอะไหล่ที่มีคลังเดียว</p></div><a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory.html" target="_blank" rel="noopener noreferrer" aria-label="เปิดคู่มือ Odoo Inventory">คู่มือ Odoo Inventory <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div><div class="refGrid"><article>
-<div><div class="refIcon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg><span>01 / 03</span></div><h2>ตั้งยอดและตรวจนับ</h2><small>Inventory adjustments</small></div>
-<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>แนวคิดที่นำมาใช้</strong><p>บันทึกผลต่างระหว่างยอดในระบบกับของที่นับได้จริง เพื่อหาสินค้าขาดหรือเกิน และแยกของที่ยังไม่เคยนับออกจากของหมด</p></div>
-<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M15 7l5 5-5 5"/></svg>ส่วนที่เลือกไม่ทำตาม</strong><p>ร้านนับอะไหล่เป็นชิ้นตาม SKU จึงใช้ยอดเดียวต่อรหัสสินค้า โดยไม่แยกยอดตามล็อตหรือเลขซีเรียล</p></div>
-<a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html" target="_blank" rel="noopener noreferrer" aria-label="เปิดคู่มือ Inventory adjustments">ดูเอกสารต้นฉบับ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-</article><article>
-<div><div class="refIcon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18l-5-5M21 17H3l5 5"/></svg><span>02 / 03</span></div><h2>รับเข้าและจ่ายออก</h2><small>Moves history</small></div>
-<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>แนวคิดที่นำมาใช้</strong><p>เก็บเวลา เลขบิล และยอดก่อนกับหลังทำรายการ เพื่อให้ตรวจสอบได้ว่ายอดเปลี่ยนเพราะขาย รับคืน หรือสินค้าเสียหาย</p></div>
-<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M15 7l5 5-5 5"/></svg>ส่วนที่เลือกไม่ทำตาม</strong><p>ร้านมีคลังเดียว จึงข้ามขั้นตอนโอนระหว่างคลังและสถานะรอดำเนินการ พนักงานบันทึกเมื่อรับหรือจ่ายของจริง</p></div>
-<a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/moves_history.html" target="_blank" rel="noopener noreferrer" aria-label="เปิดคู่มือ Moves history">ดูเอกสารต้นฉบับ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-</article><article>
-<div><div class="refIcon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4zM10 21q2 2 4 0"/></svg><span>03 / 03</span></div><h2>เตือนสินค้าใกล้หมด</h2><small>Reordering rules</small></div>
-<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>แนวคิดที่นำมาใช้</strong><p>กำหนดจุดสั่งซื้อแยกตาม SKU เพื่อให้ร้านเตรียมเติมของได้ทัน เช่น ตั้งไว้ 10 ชิ้น เมื่อเหลือ 5 ชิ้นจะขึ้นว่าใกล้หมด</p></div>
-<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M15 7l5 5-5 5"/></svg>ส่วนที่เลือกไม่ทำตาม</strong><p>ร้านยังไม่มีข้อมูลยอดจองและของระหว่างทาง จึงเตือนจากยอดคงเหลือจริงและให้เจ้าของร้านตัดสินใจสั่งซื้อเอง</p></div>
-<a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/reordering_rules.html" target="_blank" rel="noopener noreferrer" aria-label="เปิดคู่มือ Reordering rules">ดูเอกสารต้นฉบับ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-</article></div><div class="refFoot"><strong>สิ่งที่เพิ่มสำหรับงานหน้าร้าน</strong><p>ค้นหาด้วยชื่อหรือ SKU ป้องกันการจ่ายเกินยอด และเก็บสินค้าที่มีประวัติไว้ให้ตรวจสอบย้อนหลัง เมื่อปิดร้านสามารถส่งออก CSV รายวันเพื่อเทียบกับบิลได้</p></div><section class="refFoot"><strong>ยอดรายวันและมูลค่าสต๊อก</strong><p>ใช้จำนวนคงเหลือคูณต้นทุนปัจจุบันต่อชิ้นเพื่อดูทุนที่อยู่ในคลัง เพิ่มสรุปวันนี้และกราฟ 7 หรือ 30 วันให้เทียบปริมาณเข้าออกได้เร็ว<br><b>ขอบเขตที่เลือก</b> แสดงมูลค่าประมาณเป็น USD ตามทะเบียนสินค้า ข้ามรายการที่ขาดต้นทุนและแจ้งจำนวนไว้ เพราะร้านยังไม่มีข้อมูลต้นทุนแยกตามรอบรับเข้า</p><a target="_blank" rel="noopener noreferrer" href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/stock.html">คู่มือ Odoo ↗</a></section><section class="refFoot"><strong>ชั้นวางและการทำงานเป็นบิล</strong><p>ใช้แนวคิดตำแหน่งจัดเก็บให้พนักงานค้นหาชั้นวางได้ เพิ่มการลงหลาย SKU ในครั้งเดียวเพื่อลดการกรอกเลขบิลซ้ำ<br><b>ขอบเขตที่เลือก</b> ใช้รหัสชั้นวางเดียวต่อ SKU เพราะเป็นคลังขนาดเล็ก จึงไม่กำหนดกฎจัดเก็บหรือแบ่งยอดหลายจุด</p><a target="_blank" rel="noopener noreferrer" href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/use_locations.html">คู่มือ Odoo ↗</a></section><section class="refFoot"><strong>ผู้ทำรายการและการแก้ยอด</strong><p>อิงการย้อนผลตรวจนับ แล้วขยายให้ย้อนยอดเข้าออกทีละรายการได้ พร้อมเก็บเหตุผลและชื่อบัญชีเพื่อให้ตรวจสอบตอนปิดร้าน<br><b>ขอบเขตที่เลือก</b> ใช้บัญชีที่เข้าสู่ระบบแทนการมอบหมายงานนับให้พนักงานหลายคน เพราะข้อมูลเก็บแยกตามบัญชีในเบราว์เซอร์</p><a target="_blank" rel="noopener noreferrer" href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html">คู่มือ Odoo ↗</a></section></div>
+<button id="returnSources">← กลับหน้าก่อนหน้า</button>
+<h1 tabindex="-1" id="refTitle">แหล่งอ้างอิง</h1>
+<p>แนวคิดจาก <a target="_blank" rel="noopener noreferrer" href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory.html">Odoo Inventory 18.0 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a> ที่นำมาปรับใช้กับร้านอะไหล่คลังเดียว</p>
+<table aria-label="ที่มาของฟีเจอร์สต๊อก"><thead><tr><th>ฟีเจอร์</th><th>แนวคิดและเหตุผล</th><th>ขอบเขตที่เลือกและเหตุผล</th><th>คู่มืออ้างอิง</th></tr></thead><tbody>
+<tr><th scope="row">ตั้งยอดและตรวจนับ</th><td data-name="แนวคิดและเหตุผล">แยกสินค้าที่ยังไม่เคยนับจากสินค้าหมด และบันทึกผลต่างเพื่อหาของขาดหรือเกิน</td><td data-name="ขอบเขตที่เลือกและเหตุผล">ใช้ยอดเดียวต่อ SKU เพราะร้านนับเป็นชิ้นและไม่ได้ติดตามล็อตหรือเลขซีเรียล</td><td data-name="คู่มืออ้างอิง"><a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html" target="_blank" rel="noopener noreferrer">Inventory adjustments <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></td></tr>
+<tr><th scope="row">รับเข้าและจ่ายออก</th><td data-name="แนวคิดและเหตุผล">เก็บเวลา เลขบิล และยอดก่อน–หลังเพื่อเทียบกับเอกสาร เพิ่มการลงหลาย SKU ในบิลเดียวเพื่อลดการกรอกซ้ำ</td><td data-name="ขอบเขตที่เลือกและเหตุผล">บันทึกเมื่อของเข้าออกจริง ข้ามการโอนระหว่างคลังเพราะร้านมีคลังเดียว</td><td data-name="คู่มืออ้างอิง"><a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/moves_history.html" target="_blank" rel="noopener noreferrer">Moves history <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></td></tr>
+<tr><th scope="row">จุดสั่งซื้อ</th><td data-name="แนวคิดและเหตุผล">เตือนเมื่อยอดเหลือถึงเกณฑ์ของแต่ละ SKU เพื่อให้สั่งของทันก่อนหมด</td><td data-name="ขอบเขตที่เลือกและเหตุผล">ใช้ยอดจริงและให้ร้านสั่งเอง เพราะยังไม่มีข้อมูลยอดจองและของระหว่างทาง</td><td data-name="คู่มืออ้างอิง"><a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/reordering_rules.html" target="_blank" rel="noopener noreferrer">Reordering rules <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></td></tr>
+<tr><th scope="row">มูลค่าและรายงาน</th><td data-name="แนวคิดและเหตุผล">คูณยอดคงเหลือด้วยทุนต่อชิ้นเพื่อประเมินเงินทุน เพิ่มสรุปรายวันและกราฟ 7 หรือ 30 วันเพื่อดูแนวโน้ม</td><td data-name="ขอบเขตที่เลือกและเหตุผล">ใช้ต้นทุนปัจจุบันในหน่วย USD และแจ้งจำนวน SKU ที่ขาดต้นทุน เพราะไม่มีต้นทุนแยกรอบรับเข้า</td><td data-name="คู่มืออ้างอิง"><a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/stock.html" target="_blank" rel="noopener noreferrer">Stock report <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></td></tr>
+<tr><th scope="row">ชั้นวางสินค้า</th><td data-name="แนวคิดและเหตุผล">ให้ค้นหาด้วยรหัสชั้นวาง เช่น A-01 เพื่อหยิบอะไหล่ได้เร็วขึ้น</td><td data-name="ขอบเขตที่เลือกและเหตุผล">กำหนดชั้นเดียวต่อ SKU ให้เหมาะกับคลังขนาดเล็ก จึงไม่แบ่งยอดหลายตำแหน่ง</td><td data-name="คู่มืออ้างอิง"><a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/use_locations.html" target="_blank" rel="noopener noreferrer">Locations <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></td></tr>
+<tr><th scope="row">ผู้บันทึกและการย้อนรายการ</th><td data-name="แนวคิดและเหตุผล">นำแนวคิดการย้อนผลตรวจนับมาใช้กับรายการเข้าออก เก็บเหตุผลและชื่อบัญชีเพื่อให้ตรวจสอบย้อนหลังได้</td><td data-name="ขอบเขตที่เลือกและเหตุผล">ย้อนทีละรายการโดยเก็บประวัติเดิม ใช้ชื่อบัญชีที่เข้าสู่ระบบ เพราะยังไม่มีระบบมอบหมายงานข้ามบัญชี</td><td data-name="คู่มืออ้างอิง"><a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html" target="_blank" rel="noopener noreferrer">Inventory adjustments <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></td></tr>
+</tbody></table>
+<p style="margin-top:18px">อ่านรายละเอียดเพิ่มเติมใน <a href="https://github.com/s66122519076-debug/stockroom-pro#readme" target="_blank" rel="noopener noreferrer">README บน GitHub <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></p></div>
+<footer id="siteFoot"><div class="content"><span><b>STOCKROOM</b> © 2026</span><div class="footLinks"><button id="aboutOpen">เกี่ยวกับระบบ</button><button id="refOpen">แหล่งอ้างอิง</button><a href="https://github.com/s66122519076-debug/stockroom-pro" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></div></div></footer>
+<dialog id="aboutBox" aria-labelledby="aboutTitle"><h2 id="aboutTitle">เกี่ยวกับ Stockroom</h2><p>จัดการสินค้าอะไหล่ บันทึกยอดเข้าออก ตรวจนับ และเปรียบเทียบราคาตลาดจาก eBay</p><p>ข้อมูลคลังเก็บในเบราว์เซอร์นี้และแยกตามบัญชี ยังไม่มีการซิงก์ข้ามเครื่อง การล้างข้อมูลเว็บไซต์อาจทำให้ข้อมูลสูญหาย</p><form method="dialog"><button>ปิด</button></form></dialog>
