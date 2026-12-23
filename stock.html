@@ -25,35 +25,106 @@
 #movement h2{margin:0;overflow-wrap:anywhere}
 </style>
 <div id="stock" hidden class="content">
-<div class="page-heading"><div><h1>สต๊อกสินค้า</h1><p>ยอดคงเหลือและรายการเข้าออก</p></div><button class="primary" id="newSku">+ เพิ่มสินค้า</button></div>
+<div class="page-heading"><div><h1>สต๊อกสินค้า</h1><p>ยอดคงเหลือและรายการเข้าออก</p></div><div class="bar"><button id="newSku">+ เพิ่มสินค้า</button><button class="primary" id="bulkOpen">รับ / จ่ายหลายรายการ</button></div></div>
+<div id="meters"></div>
+<section class="panel"><div class="bar"><h2>สินค้าเข้า–ออก <small style="display:inline">หน่วยเป็นชิ้น</small></h2><span style="color:#08745a">● รับเข้า</span><span style="color:#bb4217">● จ่ายออก</span><select id="periodDays" aria-label="ระยะเวลา"><option value="7">7 วัน</option><option value="30">30 วัน</option></select></div>
+<div class="scroll"><div id="trend"></div></div><small>ยอดตามวันที่บันทึก แยกรับคืน ชำรุด และรายการย้อนกลับออกจากกราฟ</small></section>
 <div id="tiles"></div>
 <section class="panel">
-<div class="bar"><h2>ยอดคงเหลือ</h2><input type="search" id="stockSearch" placeholder="ค้นหาชื่อหรือ SKU" aria-label="ค้นหาชื่อหรือ SKU"></div>
+<div class="bar"><h2>ยอดคงเหลือ</h2><input type="search" id="stockSearch" placeholder="ค้นหาชื่อ SKU หรือชั้นวาง" aria-label="ค้นหาชื่อ SKU หรือชั้นวาง"></div>
 <div class="scroll"><table><thead><tr><th>สินค้า / SKU</th><th>คงเหลือ (ชิ้น)</th><th>จุดสั่งซื้อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="balances"></tbody></table></div>
 </section>
 <section class="panel">
 <div class="bar"><h2>ประวัติการเคลื่อนไหว</h2><input type="date" id="moveDay" aria-label="วันที่ทำรายการ"><button id="allDays">ทุกวัน</button><button id="exportMoves">ส่งออก CSV</button></div>
 <p id="daily"></p>
-<div class="scroll"><table><thead><tr><th>วันเวลา</th><th>สินค้า / SKU</th><th>รายการ</th><th>เปลี่ยนแปลง</th><th>ก่อน → หลัง</th><th>หมายเหตุ</th></tr></thead><tbody id="ledger"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>วันเวลา</th><th>สินค้า / SKU</th><th>รายการ</th><th>เปลี่ยนแปลง</th><th>ก่อน → หลัง</th><th>ผู้ทำรายการ</th><th>ชั้นวาง</th><th>หมายเหตุ</th><th>จัดการ</th></tr></thead><tbody id="ledger"></tbody></table></div>
 </section>
 </div>
+<style>
+#meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#meters>div{padding:16px 18px;border:1px solid #dededa;border-radius:12px;background:white;overflow-wrap:anywhere}
+#meters>div:first-child{grid-column:span 2;background:#202124;color:white}
+#meters>div:first-child small{color:#ddd}
+#meters b{display:block;font-size:24px;line-height:1.5}
+#trend{display:flex;gap:6px;margin:18px 0 10px;min-width:100%}
+#trend>div{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:flex-end;min-width:38px;font-size:12px}
+#trend .sticks{display:flex;align-items:end;justify-content:center;border-bottom:1px solid #ddd;height:95px;gap:4px;width:100%;background:linear-gradient(transparent 49%,#eee 50%,transparent 51%)}
+#trend i{width:clamp(8px,1.5vw,22px);border-radius:4px 4px 0 0}
+#ledger{font-size:14px}
+#ledger button{white-space:nowrap}
+#ledger tr td:nth-child(8){min-width:140px}
+#stock:has(#ledger) table:has(#ledger){min-width:980px}
+#bulk,#undoDlg{width:min(640px,95vw);padding:22px;border:none;border-radius:16px;max-height:90dvh;overflow:auto;color:#222}
+#bulk::backdrop,#undoDlg::backdrop{background:#16181d88}
+:is(#bulk,#undoDlg) :is(input,select,button){padding:10px;border:1px solid #dadada;font:inherit;border-radius:8px;min-width:0;background:white;color:#222}
+:is(#bulk,#undoDlg) button{cursor:pointer}
+:is(#bulk,#undoDlg) button.primary{background:#c82132;color:white}
+:is(#bulk,#undoDlg) form{display:grid;gap:12px}
+:is(#bulk,#undoDlg) h2{margin:0;font-size:21px}
+:is(#bulk,#undoDlg) input{width:100%}
+#bulkList{max-height:38dvh;overflow:auto}
+#bulkList label{display:grid;grid-template-columns:1fr 90px;align-items:center;border-bottom:1px solid #eee;padding:9px 2px;gap:10px;overflow-wrap:anywhere}
+#bulkList small{display:block;color:#666}
+#bulkList label[hidden]{display:none}
+@media(max-width:760px){#meters{grid-template-columns:repeat(2,minmax(0,1fr))}#stock .page-heading{display:grid;gap:12px}#stock .panel{padding:12px}#stock #stockSearch{max-width:100%}}
+</style>
+<dialog id="bulk"><form id="bulkForm"><h2>รับ / จ่ายหลายรายการ</h2>
+<select id="bulkKind" aria-label="ประเภทรายการ"><option>รับเข้า</option><option>จ่ายออก</option></select>
+<input id="bulkRef" maxlength="120" placeholder="เลขบิลหรือหมายเหตุ" aria-label="เลขบิลหรือหมายเหตุ">
+<input id="bulkFind" type="search" placeholder="ค้นหาชื่อ SKU หรือชั้นวาง" aria-label="ค้นหาสินค้าในบิล">
+<small>ใส่จำนวนเฉพาะสินค้าที่ต้องการ ระบบจะเก็บรายการที่เลือกไว้เมื่อค้นหา</small>
+<div id="bulkList"></div><strong id="bulkSum"></strong><div class="error" role="alert" id="bulkError"></div>
+<div><button type="button" id="bulkClose">ยกเลิก</button> <button class="primary">บันทึกทั้งบิล</button></div></form></dialog>
+<dialog id="undoDlg"><form id="undoForm"><h2>ย้อนรายการสินค้า</h2><div id="undoText"></div><label>เหตุผล<input required pattern=".*\S.*" maxlength="150" id="undoReason"></label><small>บันทึกผลต่างกลับเฉพาะรายการนี้ ประวัติเดิม ชั้นวาง และจุดสั่งซื้อจะคงอยู่</small><div id="undoError" class="error" role="alert"></div><div><button type="button" id="undoClose">ปิด</button> <button class="primary">ยืนยันย้อนรายการ</button></div></form></dialog>
 <dialog id="movement"><form id="moveForm">
 <h2 id="moveTitle"></h2><small id="moveSku"></small>
 <label>ประเภทรายการ<select id="kind"></select></label>
 <label><span id="unitLabel"></span><input id="units" type="number" required step="1" max="999999999"></label>
 <label>เตือนเมื่อเหลือไม่เกิน (ชิ้น)<input id="threshold" type="number" required min="0" step="1" max="999999999"></label>
-<label>หมายเหตุ / เลขเอกสาร<input id="memo" maxlength="200"></label>
+<label>ชั้นวางสินค้า<input id="shelfName" maxlength="32" placeholder="เช่น A-01"></label><label>หมายเหตุ / เลขเอกสาร<input id="memo" maxlength="200"></label>
 <output id="forecast"></output><div role="alert" class="error" id="moveError"></div>
 <div class="bar"><button type="button" id="closeMove">ยกเลิก</button><button class="primary" id="commitMove">บันทึก</button></div>
 </form></dialog>
 <style>
-#sources .sourceCard{padding:clamp(16px,3vw,32px);margin-bottom:16px;line-height:1.75}
-#sources h2{font-size:19px;margin:0 0 8px}
-#sources a{color:#ac2434;text-underline-offset:4px}
-#sources .sourceCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:16px}
-#sources p{color:#535963;margin:4px 0}
-#sources .sourceCols div{border-top:1px solid #ddd;padding-top:14px}
-#sources .page-heading p{white-space:normal;line-height:1.7}
+#sources{line-height:1.65;color:#202124;font-size:16px}
+#sources :is(h1,h2,p){margin:0}
+#sources h1{font-size:clamp(25px,3vw,34px);line-height:1.35;margin-bottom:6px}
+#sources p{color:#49505a}
+#sources .refTop,#sources .refFoot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#sources .refTop{margin-bottom:24px}
+#sources .refGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#sources article{display:grid;grid-template-rows:auto 1fr 1fr auto;background:white;border:1px solid #dededa;border-radius:16px;padding:22px;gap:12px;box-shadow:0 3px 9px #25221c06}
+#sources h2{font-size:21px;line-height:1.4}
+#sources svg{width:19px;height:19px;flex:none}
+#sources .refIcon{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;color:#878787;font:600 14px monospace}
+#sources .refIcon svg{background:#202124;color:#fff;padding:11px;width:48px;height:48px;border-radius:13px}
+#sources small{display:block;font-size:14px;color:#666d77;margin:4px 0}
+#sources .refNote{border-radius:10px;padding:15px;background:#edf8f3;color:#09664c}
+#sources .refNote+.refNote{background:#fff4e9;color:#99430b}
+#sources strong,#sources a{display:inline-flex;align-items:center;gap:8px}
+#sources .refNote p{margin-top:4px;color:#343a40}
+#sources a{justify-content:center;padding:10px 15px;border:1px solid #dededa;color:#252525;border-radius:9px;font-size:15px;font-weight:600;text-decoration:none}
+#sources .refTop a{background:#202124;color:white;border-color:#202124}
+#sources a:hover,#sources a:focus-visible{background:#c3370a;color:white;border-color:#c3370a}
+#sources .refFoot{margin-top:22px;background:white;border-radius:14px;padding:19px 24px;border-left:4px solid #e94913}
+#sources .refFoot p{flex:1 1 480px}
+@media(prefers-reduced-motion:no-preference){#sources a,#sources article{transition:background .18s,box-shadow .18s,border-color .18s}#sources article:hover{box-shadow:0 7px 23px #2221;border-color:#c8c8c5}}
+@media(max-width:1040px){#sources .refGrid{grid-template-columns:1fr}#sources article{grid-template-rows:auto;padding:16px}#sources .refIcon{margin-bottom:9px}}
 </style>
 <div id="sources" hidden class="content">
-<div class="page-heading"><div><h1>แหล่งอ้างอิง</h1><p>Stockroom ใช้คู่มือ Odoo Inventory 18 เป็นแนวทางออกแบบงานสต๊อกสำหรับร้านอะไหล่ที่มีคลังเดียวและนับสินค้าเป็นชิ้น</p></div></div><section class="panel sourceCard"><h2>01 · ตั้งยอดและตรวจนับสินค้า</h2><a target="_blank" rel="noopener noreferrer" href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html">Odoo · Inventory adjustments ↗</a><div class="sourceCols"><div><strong>เหตุผลที่สร้าง</strong><p>แยกยอดในระบบจากยอดที่นับได้และเก็บผลต่าง เพื่อหาของขาดหรือเกิน โดยแยกสินค้าที่ไม่เคยนับจากของหมด</p></div><div><strong>ส่วนที่เลือกไม่ทำตาม</strong><p>ใช้ยอดเดียวต่อ SKU ไม่มีตำแหน่งย่อย ล็อต หรือเลขซีเรียล เพราะสมมติร้านเดียวขายเป็นชิ้น</p></div></div></section><section class="panel sourceCard"><h2>02 · รับเข้า จ่ายออก และตรวจสอบประวัติ</h2><a target="_blank" rel="noopener noreferrer" href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/moves_history.html">Odoo · Moves history ↗</a><div class="sourceCols"><div><strong>เหตุผลที่สร้าง</strong><p>ใช้วันเวลา สินค้า จำนวน และเอกสารอ้างอิง เพื่อย้อนดูที่มาของยอด เพิ่มเหตุผลรับคืนและชำรุดเพื่อแยกจากการขาย</p></div><div><strong>ส่วนที่เลือกไม่ทำตาม</strong><p>บันทึกเมื่อของเข้าออกจริง ข้ามขั้นตอนโอนระหว่างคลังและสถานะรอดำเนินการ เพราะร้านมีคลังเดียวและต้องการเห็นยอดทันที</p></div></div></section><section class="panel sourceCard"><h2>03 · แจ้งเตือนสินค้าใกล้หมด</h2><a target="_blank" rel="noopener noreferrer" href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/reordering_rules.html">Odoo · Reordering rules ↗</a><div class="sourceCols"><div><strong>เหตุผลที่สร้าง</strong><p>แยกสินค้าหมดออกจากสินค้าที่เหลือถึงหรือต่ำกว่าจุดสั่งซื้อ เพื่อให้ร้านจัดลำดับการเติมของได้ เช่น ตั้งเกณฑ์ 10 ชิ้น เหลือ 5 ชิ้นจะแสดงว่าใกล้หมด และเหลือ 0 ชิ้นจะแสดงว่าหมด</p></div><div><strong>ส่วนที่เลือกไม่ทำตาม</strong><p>เตือนจากยอดจริงเมื่อถึงหรือต่ำกว่าเกณฑ์ ไม่ใช้ยอดคาดการณ์หรือสร้างใบสั่งซื้ออัตโนมัติ เพราะเว็บยังไม่มีข้อมูลของระหว่างทางหรือยอดจอง</p></div></div></section><section class="panel sourceCard"><h2>สิ่งที่เพิ่มสำหรับงานประจำวัน</h2><p>ร้านค้นหาสินค้าด้วยชื่อหรือ SKU ได้เพื่อให้ทำรายการเร็วขึ้น ระบบป้องกันการจ่ายเกินยอดและห้ามลบสินค้าที่มีประวัติเพื่อให้ตรวจสอบย้อนหลังได้ เมื่อปิดร้านสามารถเลือกวันที่แล้วส่งออก CSV เพื่อเทียบกับบิลประจำวัน</p></section></div>
+<div class="refTop"><div><h1>แหล่งอ้างอิงและแนวคิดการออกแบบ</h1><p>เราใช้คู่มือ Odoo Inventory 18.0 มาปรับใช้กับร้านอะไหล่ที่มีคลังเดียว</p></div><a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory.html" target="_blank" rel="noopener noreferrer" aria-label="เปิดคู่มือ Odoo Inventory">คู่มือ Odoo Inventory <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div><div class="refGrid"><article>
+<div><div class="refIcon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg><span>01 / 03</span></div><h2>ตั้งยอดและตรวจนับ</h2><small>Inventory adjustments</small></div>
+<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>แนวคิดที่นำมาใช้</strong><p>บันทึกผลต่างระหว่างยอดในระบบกับของที่นับได้จริง เพื่อหาสินค้าขาดหรือเกิน และแยกของที่ยังไม่เคยนับออกจากของหมด</p></div>
+<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M15 7l5 5-5 5"/></svg>ส่วนที่เลือกไม่ทำตาม</strong><p>ร้านนับอะไหล่เป็นชิ้นตาม SKU จึงใช้ยอดเดียวต่อรหัสสินค้า โดยไม่แยกยอดตามล็อตหรือเลขซีเรียล</p></div>
+<a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html" target="_blank" rel="noopener noreferrer" aria-label="เปิดคู่มือ Inventory adjustments">ดูเอกสารต้นฉบับ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+</article><article>
+<div><div class="refIcon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18l-5-5M21 17H3l5 5"/></svg><span>02 / 03</span></div><h2>รับเข้าและจ่ายออก</h2><small>Moves history</small></div>
+<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>แนวคิดที่นำมาใช้</strong><p>เก็บเวลา เลขบิล และยอดก่อนกับหลังทำรายการ เพื่อให้ตรวจสอบได้ว่ายอดเปลี่ยนเพราะขาย รับคืน หรือสินค้าเสียหาย</p></div>
+<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M15 7l5 5-5 5"/></svg>ส่วนที่เลือกไม่ทำตาม</strong><p>ร้านมีคลังเดียว จึงข้ามขั้นตอนโอนระหว่างคลังและสถานะรอดำเนินการ พนักงานบันทึกเมื่อรับหรือจ่ายของจริง</p></div>
+<a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/moves_history.html" target="_blank" rel="noopener noreferrer" aria-label="เปิดคู่มือ Moves history">ดูเอกสารต้นฉบับ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+</article><article>
+<div><div class="refIcon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4zM10 21q2 2 4 0"/></svg><span>03 / 03</span></div><h2>เตือนสินค้าใกล้หมด</h2><small>Reordering rules</small></div>
+<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>แนวคิดที่นำมาใช้</strong><p>กำหนดจุดสั่งซื้อแยกตาม SKU เพื่อให้ร้านเตรียมเติมของได้ทัน เช่น ตั้งไว้ 10 ชิ้น เมื่อเหลือ 5 ชิ้นจะขึ้นว่าใกล้หมด</p></div>
+<div class="refNote"><strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M15 7l5 5-5 5"/></svg>ส่วนที่เลือกไม่ทำตาม</strong><p>ร้านยังไม่มีข้อมูลยอดจองและของระหว่างทาง จึงเตือนจากยอดคงเหลือจริงและให้เจ้าของร้านตัดสินใจสั่งซื้อเอง</p></div>
+<a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/reordering_rules.html" target="_blank" rel="noopener noreferrer" aria-label="เปิดคู่มือ Reordering rules">ดูเอกสารต้นฉบับ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+</article></div><div class="refFoot"><strong>สิ่งที่เพิ่มสำหรับงานหน้าร้าน</strong><p>ค้นหาด้วยชื่อหรือ SKU ป้องกันการจ่ายเกินยอด และเก็บสินค้าที่มีประวัติไว้ให้ตรวจสอบย้อนหลัง เมื่อปิดร้านสามารถส่งออก CSV รายวันเพื่อเทียบกับบิลได้</p></div><section class="refFoot"><strong>ยอดรายวันและมูลค่าสต๊อก</strong><p>ใช้จำนวนคงเหลือคูณต้นทุนปัจจุบันต่อชิ้นเพื่อดูทุนที่อยู่ในคลัง เพิ่มสรุปวันนี้และกราฟ 7 หรือ 30 วันให้เทียบปริมาณเข้าออกได้เร็ว<br><b>ขอบเขตที่เลือก</b> แสดงมูลค่าประมาณเป็น USD ตามทะเบียนสินค้า ข้ามรายการที่ขาดต้นทุนและแจ้งจำนวนไว้ เพราะร้านยังไม่มีข้อมูลต้นทุนแยกตามรอบรับเข้า</p><a target="_blank" rel="noopener noreferrer" href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/stock.html">คู่มือ Odoo ↗</a></section><section class="refFoot"><strong>ชั้นวางและการทำงานเป็นบิล</strong><p>ใช้แนวคิดตำแหน่งจัดเก็บให้พนักงานค้นหาชั้นวางได้ เพิ่มการลงหลาย SKU ในครั้งเดียวเพื่อลดการกรอกเลขบิลซ้ำ<br><b>ขอบเขตที่เลือก</b> ใช้รหัสชั้นวางเดียวต่อ SKU เพราะเป็นคลังขนาดเล็ก จึงไม่กำหนดกฎจัดเก็บหรือแบ่งยอดหลายจุด</p><a target="_blank" rel="noopener noreferrer" href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/use_locations.html">คู่มือ Odoo ↗</a></section><section class="refFoot"><strong>ผู้ทำรายการและการแก้ยอด</strong><p>อิงการย้อนผลตรวจนับ แล้วขยายให้ย้อนยอดเข้าออกทีละรายการได้ พร้อมเก็บเหตุผลและชื่อบัญชีเพื่อให้ตรวจสอบตอนปิดร้าน<br><b>ขอบเขตที่เลือก</b> ใช้บัญชีที่เข้าสู่ระบบแทนการมอบหมายงานนับให้พนักงานหลายคน เพราะข้อมูลเก็บแยกตามบัญชีในเบราว์เซอร์</p><a target="_blank" rel="noopener noreferrer" href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html">คู่มือ Odoo ↗</a></section></div>
