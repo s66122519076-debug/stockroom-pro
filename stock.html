@@ -1,0 +1,48 @@
+<style>
+#modules{overflow-x:auto}
+#modules button{flex-shrink:0}
+#stock .bar,#movement .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#stock .panel{padding:20px;margin-bottom:20px}
+#stock input,#stock select,#movement input,#movement select{font:inherit;padding:9px 12px;border:1px solid #d7d9df;border-radius:8px;background:white;width:auto;min-width:0}
+#stock button,#movement button{font:inherit;border:1px solid #ddd;background:white;color:#222;padding:8px 15px;border-radius:9px;cursor:pointer}
+#stock button:hover,#movement button:hover{border-color:#df2536}
+#stock button.primary,#movement button.primary{background:#ce2033;color:white;border-color:transparent}
+#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:0 0 22px}
+#tiles button{text-align:left;padding:16px;color:#60646e}
+#tiles button[aria-pressed=true]{background:#212328;color:white}
+#tiles strong{display:block;font-size:28px}
+#stock .scroll{overflow:auto}
+#stock table{width:100%;min-width:620px;border-collapse:collapse;margin-top:16px;table-layout:auto}
+#stock :is(td,th){padding:12px;text-align:left;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+#stock th{background:#f6f7f9;color:#60646e}
+#stock small{display:block;color:#686f78}
+#stock h2{font-size:19px;margin:0 auto 0 0}
+#movement{width:min(420px,94vw);padding:24px;border:0;border-radius:16px;background:white;color:#222}
+#movement::backdrop{background:#15172488}
+#movement label,#movement input,#movement select{display:block;width:100%;margin:6px 0}
+#movement form{display:grid;gap:6px}
+#movement output{padding:12px;background:#f2f4f7;border-radius:8px}
+#movement h2{margin:0;overflow-wrap:anywhere}
+</style>
+<div id="stock" hidden class="content">
+<div class="page-heading"><div><h1>สต๊อกสินค้า</h1><p>ยอดคงเหลือและรายการเข้าออก</p></div><button class="primary" id="newSku">+ เพิ่มสินค้า</button></div>
+<div id="tiles"></div>
+<section class="panel">
+<div class="bar"><h2>ยอดคงเหลือ</h2><input type="search" id="stockSearch" placeholder="ค้นหาชื่อหรือ SKU" aria-label="ค้นหาชื่อหรือ SKU"></div>
+<div class="scroll"><table><thead><tr><th>สินค้า / SKU</th><th>คงเหลือ (ชิ้น)</th><th>จุดสั่งซื้อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="balances"></tbody></table></div>
+</section>
+<section class="panel">
+<div class="bar"><h2>ประวัติการเคลื่อนไหว</h2><input type="date" id="moveDay" aria-label="วันที่ทำรายการ"><button id="allDays">ทุกวัน</button><button id="exportMoves">ส่งออก CSV</button></div>
+<p id="daily"></p>
+<div class="scroll"><table><thead><tr><th>วันเวลา</th><th>สินค้า / SKU</th><th>รายการ</th><th>เปลี่ยนแปลง</th><th>ก่อน → หลัง</th><th>หมายเหตุ</th></tr></thead><tbody id="ledger"></tbody></table></div>
+</section>
+</div>
+<dialog id="movement"><form id="moveForm">
+<h2 id="moveTitle"></h2><small id="moveSku"></small>
+<label>ประเภทรายการ<select id="kind"></select></label>
+<label><span id="unitLabel"></span><input id="units" type="number" required step="1" max="999999999"></label>
+<label>เตือนเมื่อเหลือไม่เกิน (ชิ้น)<input id="threshold" type="number" required min="0" step="1" max="999999999"></label>
+<label>หมายเหตุ / เลขเอกสาร<input id="memo" maxlength="200"></label>
+<output id="forecast"></output><div role="alert" class="error" id="moveError"></div>
+<div class="bar"><button type="button" id="closeMove">ยกเลิก</button><button class="primary" id="commitMove">บันทึก</button></div>
+</form></dialog>
