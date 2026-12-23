@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {quote,stockLookup} from './stock-market.mjs';
+const source={id:'334370528691',market:'EBAY_US',title:'Honda Civic 2018 Left Door Handle',conditionId:'1000',price:{currency:'USD',value:'23'},categoryId:'111',seller:'owner',buyingOptions:['FIXED_PRICE']};
+const item=(id,price,title=source.title,extra={})=>({...source,id,title,price:{currency:'USD',value:price},seller:'peer',...extra});
+const peers=[item('123456789012',20),item('123456789013',24,'Left Door Handle for Honda Civic 2018'),item('123456789014',80,'Honda Civic 2018 Right Door Handle'),item('123456789015',15,source.title,{conditionId:'3000'}),item('123456789016',8,source.title,{buyingOptions:['AUCTION']}),item(source.id,23)];
+const q=quote(source,peers);
+assert.equal(q.rows.length,2);assert.equal(q.reference.price,22);assert.equal(q.reference.ready,false);assert.equal(q.related.length,2);
+assert.equal(quote(source,[peers[2]]).reference,undefined);
+const fetcher=async url=>({ok:true,json:async()=>url.includes('/api/listing?')?source:{items:peers}});
+assert.equal((await stockLookup(source.id,'https://mock.invalid',fetcher)).reference.price,22);
+console.log('PASS: median, dedup, wrong side, condition, auction, own listing and mocked API fallback');
